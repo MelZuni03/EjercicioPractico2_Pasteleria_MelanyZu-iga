@@ -5,7 +5,10 @@ import org.springframework.security.crypto.password.PasswordEncoder; import org.
  private final UsuarioRepository usuarios; private final RolRepository roles; private final PasswordEncoder encoder; private final CorreoService correo;
  public UsuarioServiceImpl(UsuarioRepository u,RolRepository r,PasswordEncoder e,CorreoService c){usuarios=u;roles=r;encoder=e;correo=c;}
  @Transactional(readOnly=true) public List<Usuario> listar(){return usuarios.findAll();}
+ @Transactional(readOnly=true) public List<Rol> listarRoles(){return roles.findAll();}
+ public void actualizarDatosYRol(Integer id,String correo,Integer idRol){Usuario u=buscar(id);u.setCorreo(correo);Rol rol=roles.findById(idRol).orElseThrow(()->new IllegalArgumentException("Rol no encontrado."));u.getRoles().clear();u.getRoles().add(rol);usuarios.save(u);}
  @Transactional(readOnly=true) public Usuario buscar(Integer id){return usuarios.findById(id).orElseThrow(()->new IllegalArgumentException("Usuario no encontrado."));}
+ @Transactional(readOnly=true) public Usuario buscarPorUsername(String username){return usuarios.findByUsername(username).orElseThrow(()->new IllegalArgumentException("Usuario no encontrado."));}
  public Usuario guardar(Usuario u){return usuarios.save(u);}
  public void cambiarEstado(Integer id,boolean activo){Usuario u=buscar(id);u.setActivo(activo);if(!activo)u.setTokenActivacion(null);usuarios.save(u);}
  public void eliminar(Integer id){usuarios.delete(buscar(id));}

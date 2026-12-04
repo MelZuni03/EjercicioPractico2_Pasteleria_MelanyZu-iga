@@ -1,13 +1,25 @@
 package cr.melany.pasteleria.controller;
-import cr.melany.pasteleria.domain.*; import cr.melany.pasteleria.repository.*; import cr.melany.pasteleria.service.*; import jakarta.servlet.http.HttpSession;
-import java.math.BigDecimal; import java.util.*; import org.springframework.security.core.Authentication; import org.springframework.stereotype.Controller; import org.springframework.ui.Model; import org.springframework.web.bind.annotation.*; import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-@Controller @RequestMapping("/carrito") public class CarritoController {
- private final PostreRepository postres;private final UsuarioRepository usuarios;private final PedidoService pedidos;private final CarritoService calculos;
- public CarritoController(PostreRepository p,UsuarioRepository u,PedidoService pe,CarritoService c){postres=p;usuarios=u;pedidos=pe;calculos=c;}
- @SuppressWarnings("unchecked") private Map<Integer,Integer> carrito(HttpSession s){Map<Integer,Integer> m=(Map<Integer,Integer>)s.getAttribute("carrito");if(m==null){m=new LinkedHashMap<>();s.setAttribute("carrito",m);}return m;}
- @PostMapping("/agregar/{id}") public String agregar(@PathVariable Integer id,@RequestParam(defaultValue="1") int cantidad,HttpSession s,RedirectAttributes ra){Postre p=postres.findById(id).orElseThrow();int nueva=carrito(s).getOrDefault(id,0)+cantidad;if(cantidad<1||!p.isActivo()||nueva>p.getExistencias())ra.addFlashAttribute("error","No hay existencias suficientes.");else{carrito(s).put(id,nueva);ra.addFlashAttribute("ok","Producto agregado al carrito.");}return "redirect:/postres/catalogo";}
- @GetMapping public String ver(HttpSession s,Model m){List<Map<String,Object>> lineas=new ArrayList<>();BigDecimal sub=BigDecimal.ZERO;for(var e:carrito(s).entrySet()){Postre p=postres.findById(e.getKey()).orElse(null);if(p==null)continue;BigDecimal total=p.getPrecio().multiply(BigDecimal.valueOf(e.getValue()));sub=sub.add(total);Map<String,Object> l=new HashMap<>();l.put("postre",p);l.put("cantidad",e.getValue());l.put("total",total);lineas.add(l);}BigDecimal impuesto=calculos.impuesto(sub),envio=calculos.envio();m.addAttribute("lineas",lineas);m.addAttribute("subtotal",sub);m.addAttribute("impuesto",impuesto);m.addAttribute("envio",envio);m.addAttribute("total",sub.add(impuesto).add(envio));return "carrito";}
- @PostMapping("/cantidad/{id}") public String cantidad(@PathVariable Integer id,@RequestParam int cantidad,HttpSession s,RedirectAttributes ra){Postre p=postres.findById(id).orElseThrow();if(cantidad<=0)carrito(s).remove(id);else if(cantidad<=p.getExistencias())carrito(s).put(id,cantidad);else ra.addFlashAttribute("error","La cantidad supera las existencias.");return "redirect:/carrito";}
- @PostMapping("/quitar/{id}") public String quitar(@PathVariable Integer id,HttpSession s){carrito(s).remove(id);return "redirect:/carrito";}
- @PostMapping("/confirmar") public String confirmar(HttpSession s,Authentication auth,RedirectAttributes ra){Usuario u=usuarios.findByUsername(auth.getName()).orElseThrow();try{Pedido p=pedidos.confirmarPedido(u,new LinkedHashMap<>(carrito(s)));s.removeAttribute("carrito");ra.addFlashAttribute("ok","Pedido #"+p.getIdPedido()+" creado correctamente.");}catch(Exception ex){ra.addFlashAttribute("error",ex.getMessage());return "redirect:/carrito";}return "redirect:/pedidos/mis-pedidos";}
+import cr.melany.pasteleria.domain.Usuario;
+import cr.melany.pasteleria.service.CarritoService;
+import cr.melany.pasteleria.service.PedidoService;
+import cr.melany.pasteleria.service.UsuarioService;
+import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+@Controller @RequestMapping("/carrito")
+public class CarritoController {
+ private final CarritoService carritoService;private final UsuarioService usuarios;private final PedidoService pedidos;
+ public CarritoController(CarritoService carritoService,UsuarioService usuarios,PedidoService pedidos){this.carritoService=carritoService;this.usuarios=usuarios;this.pedidos=pedidos;}
+ @SuppressWarnings("unchecked") private Map<Integer,Integer> obtenerCarrito(HttpSession sesion){Map<Integer,Integer> carrito=(Map<Integer,Integer>)sesion.getAttribute("carrito");if(carrito==null){carrito=new LinkedHashMap<>();sesion.setAttribute("carrito",carrito);}return carrito;}
+ @PostMapping("/agregar/{id}") public String agregar(@PathVariable Integer id,@RequestParam(defaultValue="1") int cantidad,HttpSession sesion,RedirectAttributes redireccion){try{carritoService.agregar(obtenerCarrito(sesion),id,cantidad);redireccion.addFlashAttribute("ok","Producto agregado al carrito.");}catch(IllegalArgumentException error){redireccion.addFlashAttribute("error",error.getMessage());}return "redirect:/postres/catalogo";}
+ @GetMapping public String ver(HttpSession sesion,Model modelo){var lineas=carritoService.construirLineas(obtenerCarrito(sesion));BigDecimal subtotal=carritoService.subtotal(lineas);BigDecimal impuesto=carritoService.impuesto(subtotal);BigDecimal envio=carritoService.envio();modelo.addAttribute("lineas",lineas);modelo.addAttribute("subtotal",subtotal);modelo.addAttribute("impuesto",impuesto);modelo.addAttribute("envio",envio);modelo.addAttribute("total",subtotal.add(impuesto).add(envio));return "carrito";}
+ @PostMapping("/cantidad/{id}") public String cantidad(@PathVariable Integer id,@RequestParam int cantidad,HttpSession sesion,RedirectAttributes redireccion){try{carritoService.actualizarCantidad(obtenerCarrito(sesion),id,cantidad);redireccion.addFlashAttribute("ok","Carrito actualizado.");}catch(IllegalArgumentException error){redireccion.addFlashAttribute("error",error.getMessage());}return "redirect:/carrito";}
+ @PostMapping("/quitar/{id}") public String quitar(@PathVariable Integer id,HttpSession sesion,RedirectAttributes redireccion){carritoService.quitar(obtenerCarrito(sesion),id);redireccion.addFlashAttribute("ok","Producto eliminado del carrito.");return "redirect:/carrito";}
+ @PostMapping("/confirmar") public String confirmar(HttpSession sesion,Authentication autenticacion,RedirectAttributes redireccion){Usuario usuario=usuarios.buscarPorUsername(autenticacion.getName());try{var pedido=pedidos.confirmarPedido(usuario,new LinkedHashMap<>(obtenerCarrito(sesion)));sesion.removeAttribute("carrito");redireccion.addFlashAttribute("ok","Pedido #"+pedido.getIdPedido()+" creado correctamente.");return "redirect:/pedidos/mis-pedidos";}catch(Exception error){redireccion.addFlashAttribute("error",error.getMessage());return "redirect:/carrito";}}
 }
