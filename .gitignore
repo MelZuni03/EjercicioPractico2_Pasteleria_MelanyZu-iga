@@ -3,5 +3,5 @@ target/
 .vscode/
 *.iml
 .env
-.DS_Store
 *.log
+.DS_Store

@@ -4,7 +4,7 @@ import jakarta.persistence.*; import jakarta.validation.constraints.*; import ja
 public class Usuario {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="id_usuario") private Integer idUsuario;
  @NotBlank @Column(nullable=false,unique=true,length=30) private String username;
- @Column(name="password",nullable=false,length=100) private String password;
+ @NotBlank @Column(name="password",nullable=false,length=100) private String password;
  @NotBlank @Column(nullable=false,length=40) private String nombre;
  @NotBlank @Column(nullable=false,length=60) private String apellidos;
  @NotBlank @Email @Column(nullable=false,unique=true,length=75) private String correo;

@@ -1,9 +1,3 @@
 package cr.melany.pasteleria.controller;
-import cr.melany.pasteleria.repository.UsuarioRepository; import cr.melany.pasteleria.service.CarritoService;
-import org.springframework.security.core.Authentication; import org.springframework.stereotype.Controller; import org.springframework.ui.Model; import org.springframework.web.bind.annotation.*;
-@Controller @RequestMapping("/pedidos")
-public class PedidosController {
- private final UsuarioRepository usuarios; private final CarritoService servicio;
- public PedidosController(UsuarioRepository u,CarritoService s){usuarios=u;servicio=s;}
- @GetMapping("/mis-pedidos") public String pedidos(Authentication a,Model m){var u=usuarios.findByUsername(a.getName()).orElseThrow();m.addAttribute("pedidos",servicio.pedidosDe(u));return "pedidos";}
-}
+import cr.melany.pasteleria.domain.Usuario; import cr.melany.pasteleria.repository.UsuarioRepository; import cr.melany.pasteleria.service.PedidoService; import org.springframework.security.core.Authentication; import org.springframework.stereotype.Controller; import org.springframework.ui.Model; import org.springframework.web.bind.annotation.GetMapping;
+@Controller public class PedidosController {private final PedidoService pedidos;private final UsuarioRepository usuarios;public PedidosController(PedidoService p,UsuarioRepository u){pedidos=p;usuarios=u;}@GetMapping("/pedidos/mis-pedidos") public String propios(Authentication a,Model m){Usuario u=usuarios.findByUsername(a.getName()).orElseThrow();m.addAttribute("pedidos",pedidos.listarPedidosCliente(u));return "pedidos";}}
