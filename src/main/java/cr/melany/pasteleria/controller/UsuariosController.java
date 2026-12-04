@@ -9,6 +9,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/usuarios")
 public class UsuariosController {
+
     private final UsuarioService servicio;
 
     public UsuariosController(UsuarioService servicio) {
@@ -30,9 +31,9 @@ public class UsuariosController {
 
     @PostMapping("/guardar")
     public String guardar(@RequestParam Integer idUsuario,
-                          @RequestParam String correo,
-                          @RequestParam Integer rolId,
-                          RedirectAttributes redireccion) {
+            @RequestParam String correo,
+            @RequestParam Integer rolId,
+            RedirectAttributes redireccion) {
         servicio.actualizarDatosYRol(idUsuario, correo, rolId);
         redireccion.addFlashAttribute("ok", "Usuario actualizado correctamente.");
         return "redirect:/usuarios";
@@ -40,7 +41,7 @@ public class UsuariosController {
 
     @PostMapping("/{id}/estado")
     public String estado(@PathVariable Integer id, @RequestParam boolean activo,
-                         RedirectAttributes redireccion) {
+            RedirectAttributes redireccion) {
         servicio.cambiarEstado(id, activo);
         redireccion.addFlashAttribute("ok", "Estado actualizado.");
         return "redirect:/usuarios";
