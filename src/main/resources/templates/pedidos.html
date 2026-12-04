@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{layout :: head('Mis pedidos')}"></head><body>
+<div th:replace="~{fragments :: header}"></div><div th:replace="~{fragments :: nav}"></div><main class="container py-4">
+<div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div><div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+<h2>Mis pedidos</h2><div th:if="${#lists.isEmpty(pedidos)}" class="alert alert-info">Aún no tienes pedidos.</div><div class="card p-3 mb-3" th:each="p:${pedidos}"><h5 th:text="'Pedido #'+${p.idPedido}"></h5><p>Fecha: <span th:text="${p.fecha}"></span> · Estado: <span th:text="${p.estado}"></span></p><p>Total: ₡<b th:text="${p.total}"></b></p><ul><li th:each="d:${p.detalles}" th:text="${d.cantidad+' x '+d.postre.nombre+' — ₡'+d.precioHistorico}"></li></ul></div>
+</main><div th:replace="~{fragments :: footer}"></div></body></html>

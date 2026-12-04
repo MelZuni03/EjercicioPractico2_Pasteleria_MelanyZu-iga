@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head th:replace="~{layout :: head('Reporte de ventas')}"></head><body>
+<div th:replace="~{fragments :: header}"></div><div th:replace="~{fragments :: nav}"></div><main class="container py-4">
+<div th:if="${ok}" class="alert alert-success" th:text="${ok}"></div><div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+<h2>Reporte de ventas por postre</h2><p>Unidades vendidas y monto acumulado.</p><table class="table table-striped"><tr><th>Postre</th><th>Unidades</th><th>Monto total</th></tr><tr th:each="r:${reporte}"><td th:text="${r[0]}"></td><td th:text="${r[1]}"></td><td th:text="${r[2]}"></td></tr></table>
+</main><div th:replace="~{fragments :: footer}"></div></body></html>

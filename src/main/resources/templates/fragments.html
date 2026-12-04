@@ -1,0 +1,12 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="header" class="py-3 text-center"><h1 class="display-5 fw-bold">🍰 <span th:text="#{app.nombre}">Dulce Antojo</span></h1><p class="text-muted mb-0">Repostería artesanal hecha con cariño</p></header>
+<nav th:fragment="nav" class="navbar navbar-expand-lg navbar-dark" style="background:#7b4058"><div class="container"><a class="navbar-brand" th:href="@{/}">Dulce Antojo</a><div class="navbar-nav flex-row flex-wrap gap-3">
+<a class="nav-link" th:href="@{/}" th:text="#{nav.inicio}"></a><a class="nav-link" th:href="@{/postres/catalogo}" th:text="#{nav.catalogo}"></a><a class="nav-link" th:href="@{/consultas/postres}" th:text="#{nav.consultas}"></a>
+<a class="nav-link" sec:authorize="hasRole('CLIENTE')" th:href="@{/carrito}" th:text="#{nav.carrito}"></a><a class="nav-link" sec:authorize="hasRole('CLIENTE')" th:href="@{/pedidos/mis-pedidos}" th:text="#{nav.pedidos}"></a>
+<a class="nav-link" sec:authorize="hasRole('ADMIN')" th:href="@{/postres}" th:text="#{nav.postres}"></a><a class="nav-link" sec:authorize="hasRole('ADMIN')" th:href="@{/categorias}" th:text="#{nav.categorias}"></a><a class="nav-link" sec:authorize="hasRole('ADMIN')" th:href="@{/usuarios}" th:text="#{nav.usuarios}"></a>
+<a class="nav-link" th:href="@{/login}" sec:authorize="isAnonymous()">Ingresar</a><a class="nav-link" th:href="@{/registro}">Registrarse</a>
+<form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()"><button class="btn btn-sm btn-outline-light">Salir</button></form>
+</div></div></nav>
+<footer th:fragment="footer" class="text-center mt-5 py-4 text-white" style="background:#7b4058"><span th:text="#{footer.text}"></span></footer>
+</body></html>
